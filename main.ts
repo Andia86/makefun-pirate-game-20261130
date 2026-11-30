@@ -8,8 +8,8 @@
 import { buildDossier } from './vendor/makefun-game.ts';
 import { createHash } from 'node:crypto';
 import {
-  cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync,
-  statSync, writeFileSync
+  chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync,
+  rmSync, statSync, writeFileSync
 } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { deflateSync } from 'node:zlib';
@@ -599,6 +599,17 @@ function clearDirContents(dir: string): void {
   }
 }
 
+// cpSync keeps the source modes, so a read-only repository would leave
+// read-only copies behind that a later run into the same output dir could
+// not clear. Normalize the copied tree to ordinary writable modes.
+function chmodTree(dir: string): void {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) { chmodTree(p); chmodSync(p, 0o755); }
+    else if (e.isFile()) chmodSync(p, 0o644);
+  }
+}
+
 function loadGame(repoRoot: string): any {
   const sandbox: any = { console };
   createContext(sandbox);
@@ -871,6 +882,7 @@ function main(): void {
   // Copy game/ in sorted order.
   mkdirSync(join(outDir, 'game'), { recursive: true });
   cpSync(gameDir, join(outDir, 'game'), { recursive: true });
+  chmodTree(join(outDir, 'game'));
 
   const Gale = loadGame(repoRoot);
 
