@@ -1,0 +1,42 @@
+/* GALETHIEF — page chrome for the chart table. */
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #14242c;
+  color: #ecdcb0;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+#wrap {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+#game {
+  width: min(1280px, 96vw);
+  height: auto;
+  aspect-ratio: 1280 / 480;
+  background: #2a6475;
+  border: 3px solid #ecdcb0;
+  outline: 1px solid #1b2a33;
+  display: block;
+  cursor: crosshair;
+}
+
+#hint {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  #hint { font-size: 12px; }
+}
